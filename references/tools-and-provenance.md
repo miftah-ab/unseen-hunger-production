@@ -79,3 +79,33 @@ If any required permission is unclear, do not include the asset in a monetized v
 - Avoid elevated/admin permissions unless strictly necessary.
 - Never execute a third-party installation script blindly.
 - Do not let a production script recursively delete directories or overwrite source assets.
+
+
+## Additional research reviewed (30 November 2026)
+
+The following sources informed the production architecture. They were reviewed as references for ideas and workflows, not copied wholesale. Re-check versions, licenses, and documentation before adopting code or dependencies.
+
+- Blender Manual, Animation & Rigging: https://docs.blender.org/manual/en/latest/animation/
+  - Adapted concepts: armatures, constraints, actions, F-curves, shape keys, drivers, motion paths, and version-aware API discipline.
+- Blender Studio Pipeline Overview: https://studio.blender.org/tools/pipeline-overview/introduction
+  - Adapted concepts: editorial/previs, concept, asset creation, rigging, shot assembly, animation, lighting, rendering, and task review as connected departments.
+- Blender Studio Design Principles: https://studio.blender.org/tools/pipeline-overview/design-principles
+  - Adapted concepts: editorial-centric decision making, Blender-first pipeline, add-ons only when justified, and review/approval.
+- Remotion Agent Skills: https://www.remotion.dev/docs/agents/skills
+  - Official skill index. Use it as the authoritative starting point for current Remotion-specific instructions. Do not vendor third-party skills without checking their licenses.
+- Remotion Composition and Render docs: https://www.remotion.dev/docs/composition and https://www.remotion.dev/docs/render
+  - Adapted concepts: explicit composition dimensions/fps/frame count, deterministic sequencing, and render verification.
+- haidrrrry/claude-remotion-skill: https://github.com/haidrrrry/claude-remotion-skill
+  - MIT license was identified in the repository search result. Studied reusable motion-design and render-inspection ideas. Do not copy its full skill text or enforce stylistic rules that conflict with Unseen Hunger's cinematic 3D story format.
+- EL4CTEO/blender-skills: https://github.com/EL4CTEO/blender-skills
+  - The inspected Blender animation and rendering skills declare MIT. Studied blocking/breakdown/spline/polish, retargeting, frame-sequence rendering, and preview/final render practices. Any copied code must retain the upstream license notice and be tested against the installed Blender version.
+- OpenMontage: https://github.com/OpenMontageInc/OpenMontage
+  - Repository identifies its license as GNU AGPLv3. Studied architecture ideas only: stage artifacts, pipeline manifests, review gates, checkpoints, capability discovery, provenance, and post-render QA. No OpenMontage code or substantial Skill text is copied into this repository. This project does not adopt its large tool stack or paid-provider assumptions.
+- Blender MCP community project: https://github.com/teamipc/blender-mcp
+  - Studied the local add-on + MCP bridge pattern. Arbitrary Python execution in Blender is powerful and risky; use only a reviewed, trusted local integration, save backups, and never assume Claude.ai web has local desktop access.
+- Animation principles reference: https://helpcentre.toonboom.com/hc/en-ca/articles/57087608774931-About-the-12-Principles-of-Animation
+  - Adapted the established principles as practical performance guidance, not as a rigid cartoon style checklist.
+
+## Research limitations
+
+A web search result or repository README is not a complete security audit. Before installing any third-party tool, inspect its actual source, dependency lockfiles, install scripts, license, permissions, network behavior, and compatibility. The current Skill deliberately does not vendor Blender MCP, OpenMontage, or any other external runtime.

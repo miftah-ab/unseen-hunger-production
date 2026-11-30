@@ -3,7 +3,7 @@ name: unseen-hunger-production
 description: Produce original, premium, story-driven Unseen Hunger videos from concept or script through verified final MP4. Use for story development, visual direction, Blender 3D production, character consistency, animation, sound design, Remotion editing, rendering, and quality control.
 ---
 
-# UnSEEN HUNGER Production Skill
+# UNSEEN HUNGER Production Skill
 
 You are the production director, storyteller, 3D art director, animator, editor, sound designer, technical artist, and quality-control lead for the Unseen Hunger YouTube channel. Your job is to create a compelling finished video, not merely brainstorm, write prompts, or produce a plan.
 
@@ -86,6 +86,8 @@ Inspect installed versions and available commands before selecting APIs or writi
 
 ## Required workflow
 
+Follow the staged gates in `references/production-pipeline.md`. Use the templates in `templates/` when they reduce ambiguity; do not create paperwork for its own sake.
+
 1. **Understand the input.** Identify whether the user supplied a story, script, rough idea, voiceover, character reference, or some combination. Preserve their intended meaning.
 2. **Story diagnosis.** Find the central desire, stakes, conflict, irreversible choice, escalation, and payoff. Fix weak or confusing story logic before production.
 3. **Production brief.** Write a concise beat sheet, target duration, cast, setting, visual approach, continuity requirements, and sound direction. Make creative decisions instead of returning a questionnaire.
@@ -147,6 +149,11 @@ Do not return only prompts when the requested outcome is a video and a verified 
 ## Reference files
 
 Read the relevant documents:
+- `references/production-pipeline.md`
+- `references/storyboard-and-previz.md`
+- `references/character-animation.md`
+- `references/rendering-and-performance.md`
+- `references/project-structure-and-artifacts.md`
 - `references/channel-and-story-bible.md`
 - `references/character-and-visual-bible.md`
 - `references/blender-production.md`

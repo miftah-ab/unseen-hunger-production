@@ -1,0 +1,2 @@
+shot_id,beat_id,duration_seconds,camera_size,angle,camera_move,characters,props,action,emotional_purpose,start_state,end_state,sound_cue,continuity_notes,asset_dependencies
+SH010,B01,2.0,close-up,eye-level,locked,CHAR_A,PROP_01,Describe visible action,Create immediate tension,Starting pose,Ending pose,Sound cue,Continuity facts,Required assets

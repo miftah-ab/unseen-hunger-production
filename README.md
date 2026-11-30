@@ -22,6 +22,13 @@ Claude.ai does not automatically control Blender installed on a local Windows ma
 
 ## Repository structure
 
+- `references/production-pipeline.md`: stage-by-stage workflow and approval gates.
+- `references/storyboard-and-previz.md`: storyboard, animatic, and reference-video analysis.
+- `references/character-animation.md`: blocking-to-polish character performance method.
+- `references/rendering-and-performance.md`: preview ladder, render reliability, and optimization.
+- `references/project-structure-and-artifacts.md`: project folders and canonical records.
+- `templates/`: reusable shot list, sound spotting, asset manifest, continuity sheet, and render report.
+
 - `SKILL.md`: entry point and non-negotiable production rules.
 - `references/`: detailed channel, story, visual, Blender, cinematography, sound, editing, quality, and licensing standards.
 

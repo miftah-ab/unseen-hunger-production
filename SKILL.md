@@ -94,10 +94,10 @@ Follow the staged gates in `references/production-pipeline.md`. Use the template
 4. **Visual development.** Define character sheets, environment, props, lighting, material language, and a shot-by-shot plan. Create reference images or prompts only when a visual reference is genuinely needed and the user has an available free way to generate it. Never imply an image was generated if it was only prompted.
 5. **Technical preflight.** Check Blender/Three.js decision, Remotion availability, Node, FFmpeg, renderer, fonts, asset paths, output folder, and required dependencies. Avoid unnecessary installs.
 6. **Build.** Create the scene, animation, shots, and assets. Use reusable, deterministic scripts and sensible project organization.
-7. **Inspect.** Render low-cost previews or representative frames first. Check composition, acting, continuity, artifacts, lighting, materials, readability, and timing. Fix problems before full render.
+7. **Inspect.** Render low-cost previews or representative frames first. Check composition, acting, continuity, artifacts, lighting, materials, readability, and timing. Fix problems before full render. For numbered PNG/JPEG sequences, run `scripts/verify_frames.py` and create a contact sheet with `scripts/create_contact_sheet.py` when Pillow is available. Never feed an unchecked or mixed-version sequence into Remotion.
 8. **Sound and edit.** Build a sound timeline with music, ambience, Foley, designed effects, transitions, and deliberate silence. Assemble and mix in Remotion or the justified available editor.
 9. **Render.** Export to the exact requested output name. Use the supplied voiceover filename as the exact MP4 filename when a voiceover file is supplied, changing only the extension to .mp4. Do not add prefixes, suffixes, version numbers, or alternate naming.
-10. **Verify.** Confirm the file exists, is non-empty, has the expected dimensions, frame rate, duration, video/audio streams, and can be decoded/played. Inspect the beginning, middle, ending, and any visually complex shots.
+10. **Verify.** Run `scripts/verify_media.py` on the exported MP4 when Python and FFmpeg are available. Confirm exact filename (including the voiceover basename rule), non-zero size, dimensions, frame rate, codecs, streams, full-file decode, and SHA-256 report. Compare duration against the approved production plan. Then inspect the beginning, middle, ending, and visually complex shots and listen to the complete soundtrack. If a helper cannot run, state why and perform the equivalent checks manually where possible.
 11. **Report.** State what was actually created, where it is, what was tested, and any remaining limitations. Never report a render as complete based only on a script or command being written.
 
 ## Quality gates
@@ -114,7 +114,7 @@ A video is not ready until it passes:
 - exact output filename and technical export checks;
 - final playback inspection.
 
-See `references/quality-control.md` for the full checklist and `references/remotion-and-delivery.md` for delivery requirements.
+See `references/quality-control.md` for the full checklist, `references/remotion-and-delivery.md` for delivery requirements, and `references/automation-and-recovery.md` for the exact verification commands, safe render-resume protocol, and automated tests.
 
 ## Cost, licensing, and safety
 
@@ -131,6 +131,8 @@ Before adapting third-party skills, scripts, models, add-ons, or assets:
 Never expose credentials, tokens, private paths, or unrelated user data in logs, prompts, commits, or deliverables.
 
 ## File and project discipline
+
+Use `scripts/validate_project.py` to audit a per-video project folder when the helper scripts are available. Run the standard-library regression suite with `python -m unittest discover -s tests -v` after changing production helpers. These checks are support tools, not a substitute for visual/audio review.
 
 Keep source project files, scripts, generated assets, previews, and final exports organized. Use descriptive names. Never overwrite user source files or delete assets without permission. Keep generated intermediates separate from final deliverables. Prefer deterministic scripts and document any manual step that cannot be automated.
 
@@ -162,3 +164,4 @@ Read the relevant documents:
 - `references/remotion-and-delivery.md`
 - `references/quality-control.md`
 - `references/tools-and-provenance.md`
+- `references/automation-and-recovery.md`

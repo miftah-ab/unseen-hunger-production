@@ -34,7 +34,8 @@ def parse_rate(value: str) -> Optional[float]:
 def verify_media(path: Path, width: int = 1080, height: int = 1920,
                  fps: float = 30.0, video_codec: str = "h264",
                  audio_codec: str = "aac", require_audio: bool = False,
-                 voiceover: Optional[Path] = None, metadata_only: bool = False) -> dict:
+                 voiceover: Optional[Path] = None, metadata_only: bool = False,
+                 expected_duration: Optional[float] = None, duration_tolerance: float = 0.25) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
     path = path.expanduser()
@@ -94,6 +95,15 @@ def verify_media(path: Path, width: int = 1080, height: int = 1920,
         actual_fps = parse_rate(video.get("avg_frame_rate", ""))
         if actual_fps is None or abs(actual_fps - fps) > 0.01:
             errors.append(f"Frame-rate mismatch: expected {fps:g} fps, got {video.get('avg_frame_rate')}")
+        if expected_duration is not None:
+            raw_duration = video.get("duration") or metadata.get("format", {}).get("duration")
+            try:
+                actual_duration = float(raw_duration)
+                result["video"]["duration_seconds"] = actual_duration
+                if abs(actual_duration - expected_duration) > duration_tolerance:
+                    errors.append(f"Duration mismatch: expected {expected_duration:.3f}s ± {duration_tolerance:.3f}s, got {actual_duration:.3f}s")
+            except (TypeError, ValueError):
+                errors.append("Could not verify duration against the expected duration")
 
     if audio:
         result["audio"] = {"codec": audio.get("codec_name"), "channels": audio.get("channels"),
@@ -134,6 +144,8 @@ def main() -> int:
     parser.add_argument("--width", type=int, default=1080)
     parser.add_argument("--height", type=int, default=1920)
     parser.add_argument("--fps", type=float, default=30.0)
+    parser.add_argument("--expected-duration", type=float, help="Expected runtime in seconds from the approved production plan")
+    parser.add_argument("--duration-tolerance", type=float, default=0.25, help="Allowed duration difference in seconds (default: 0.25)")
     parser.add_argument("--video-codec", default="h264")
     parser.add_argument("--audio-codec", default="aac")
     parser.add_argument("--require-audio", action="store_true")
@@ -141,11 +153,13 @@ def main() -> int:
     parser.add_argument("--metadata-only", action="store_true", help="Skip full-file ffmpeg decode; not recommended for delivery")
     parser.add_argument("--report", type=Path, help="Optional JSON report path; existing files are not overwritten")
     args = parser.parse_args()
-    if args.width < 1 or args.height < 1 or args.fps <= 0:
-        parser.error("width, height and fps must be positive")
+    if args.width < 1 or args.height < 1 or args.fps <= 0 or args.duration_tolerance < 0:
+        parser.error("width, height and fps must be positive; duration tolerance cannot be negative")
+    if args.expected_duration is not None and args.expected_duration <= 0:
+        parser.error("expected duration must be positive")
     result = verify_media(args.video, args.width, args.height, args.fps,
                           args.video_codec, args.audio_codec, args.require_audio,
-                          args.voiceover, args.metadata_only)
+                          args.voiceover, args.metadata_only, args.expected_duration, args.duration_tolerance)
     rendered = json.dumps(result, indent=2)
     if args.report:
         if args.report.exists():

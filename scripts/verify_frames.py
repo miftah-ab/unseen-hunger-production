@@ -68,6 +68,7 @@ def inspect_png(path: Path) -> tuple[int, int]:
 
 
 def inspect_jpeg(path: Path) -> tuple[int, int]:
+    dimensions = None
     with path.open("rb") as handle:
         if handle.read(2) != b"\xff\xd8":
             raise ValueError("invalid JPEG SOI")
@@ -107,8 +108,13 @@ def inspect_jpeg(path: Path) -> tuple[int, int]:
                 height, width = struct.unpack(">HH", data[1:5])
                 if not width or not height:
                     raise ValueError("zero-sized JPEG")
-                return width, height
-            handle.seek(seg_len - 2, 1)
+                dimensions = (width, height)
+            else:
+                handle.seek(seg_len - 2, 1)
+        if marker == 0xD9:
+            if dimensions is None:
+                raise ValueError("JPEG dimensions not found")
+            return dimensions
     raise ValueError("JPEG dimensions not found")
 
 

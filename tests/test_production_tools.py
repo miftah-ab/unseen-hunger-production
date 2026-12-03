@@ -2,14 +2,17 @@
 from __future__ import annotations
 
 import struct
+import json
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 import zlib
 from pathlib import Path
 
 from scripts.validate_project import validate_project
 from scripts.verify_frames import inspect_frame, verify_frames
-from scripts.verify_media import parse_rate
+from scripts.verify_media import parse_rate, verify_media
 
 
 def make_jpeg(path: Path, width: int = 2, height: int = 2, include_eoi: bool = True) -> None:
@@ -90,6 +93,54 @@ class ProductionToolTests(unittest.TestCase):
             make_png(folder / "shot_0002.png")
             result = verify_frames(folder)
             self.assertTrue(result["ok"])
+
+    @patch("scripts.verify_media.subprocess.run")
+    @patch("scripts.verify_media.shutil.which")
+    def test_media_verifier_checks_metadata_and_full_decode(self, which, run):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "story.mp4"
+            path.write_bytes(b"test video bytes")
+            metadata = {
+                "streams": [
+                    {"codec_type": "video", "codec_name": "h264", "width": 1080, "height": 1920,
+                     "avg_frame_rate": "30/1", "duration": "10.0", "pix_fmt": "yuv420p"},
+                    {"codec_type": "audio", "codec_name": "aac", "channels": 2,
+                     "sample_rate": "48000", "duration": "10.0"}
+                ],
+                "format": {"duration": "10.0", "format_name": "mov,mp4"}
+            }
+            which.side_effect = ["/usr/bin/ffprobe", "/usr/bin/ffmpeg"]
+            run.side_effect = [
+                SimpleNamespace(returncode=0, stdout=json.dumps(metadata), stderr=""),
+                SimpleNamespace(returncode=0, stdout="", stderr="")
+            ]
+            result = verify_media(path, require_audio=True, expected_duration=10.0)
+            self.assertTrue(result["ok"])
+            self.assertTrue(result["full_decode"]["passed"])
+            self.assertEqual(len(result["sha256"]), 64)
+
+    @patch("scripts.verify_media.subprocess.run")
+    @patch("scripts.verify_media.shutil.which")
+    def test_media_verifier_enforces_voiceover_filename(self, which, run):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "wrong-name.mp4"
+            path.write_bytes(b"test video bytes")
+            metadata = {
+                "streams": [
+                    {"codec_type": "video", "codec_name": "h264", "width": 1080, "height": 1920,
+                     "avg_frame_rate": "30/1", "duration": "10.0"},
+                    {"codec_type": "audio", "codec_name": "aac"}
+                ],
+                "format": {"duration": "10.0"}
+            }
+            which.side_effect = ["/usr/bin/ffprobe", "/usr/bin/ffmpeg"]
+            run.side_effect = [
+                SimpleNamespace(returncode=0, stdout=json.dumps(metadata), stderr=""),
+                SimpleNamespace(returncode=0, stdout="", stderr="")
+            ]
+            result = verify_media(path, voiceover=Path("voice-track.wav"))
+            self.assertFalse(result["ok"])
+            self.assertTrue(any("Filename must exactly match" in error for error in result["errors"]))
 
     def test_rate_parser(self):
         self.assertAlmostEqual(parse_rate("30/1"), 30.0)

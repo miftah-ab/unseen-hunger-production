@@ -28,9 +28,16 @@ Claude.ai does not automatically control Blender installed on a local Windows ma
 - `references/rendering-and-performance.md`: preview ladder, render reliability, and optimization.
 - `references/project-structure-and-artifacts.md`: project folders and canonical records.
 - `templates/`: reusable shot list, sound spotting, asset manifest, continuity sheet, and render report.
+- `scripts/`: project validation, frame-sequence verification, contact-sheet generation, and final MP4 verification.
+- `tests/`: standard-library regression tests for production helpers.
+- `.github/workflows/production-tools.yml`: automated helper tests and syntax checks on relevant pushes and pull requests.
 
 - `SKILL.md`: entry point and non-negotiable production rules.
-- `references/`: detailed channel, story, visual, Blender, cinematography, sound, editing, quality, and licensing standards.
+- `references/`: detailed channel, story, visual, Blender, cinematography, sound, editing, quality, licensing, and render-recovery standards.
+
+## Production verification tools
+
+Run `python -m unittest discover -s tests -v` to test the helper scripts. For command examples, dependencies, full-file MP4 decode, numbered-frame checks, contact sheets, and safe recovery rules, read `references/automation-and-recovery.md`. Python's standard library is sufficient except that contact-sheet generation optionally requires Pillow; final MP4 verification requires FFmpeg/ffprobe.
 
 ## Principles
 

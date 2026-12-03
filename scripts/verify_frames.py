@@ -92,7 +92,9 @@ def inspect_jpeg(path: Path) -> tuple[int, int]:
                     handle.seek(max(0, end - 2))
                     if handle.read(2) != b"\xff\xd9":
                         raise ValueError("missing JPEG EOI")
-                break
+                if dimensions is None:
+                    raise ValueError("JPEG dimensions not found")
+                return dimensions
             if marker in (0x01,) or 0xD0 <= marker <= 0xD7:
                 continue
             raw_len = handle.read(2)
@@ -111,10 +113,6 @@ def inspect_jpeg(path: Path) -> tuple[int, int]:
                 dimensions = (width, height)
             else:
                 handle.seek(seg_len - 2, 1)
-        if marker == 0xD9:
-            if dimensions is None:
-                raise ValueError("JPEG dimensions not found")
-            return dimensions
     raise ValueError("JPEG dimensions not found")
 
 

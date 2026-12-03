@@ -12,6 +12,14 @@ from scripts.verify_frames import inspect_frame, verify_frames
 from scripts.verify_media import parse_rate
 
 
+def make_jpeg(path: Path, width: int = 2, height: int = 2, include_eoi: bool = True) -> None:
+    # Minimal marker sequence sufficient to exercise the structural parser.
+    frame_data = bytes([8]) + struct.pack(">HH", height, width) + bytes([1, 1, 0x11, 0])
+    data = b"\xff\xd8" + b"\xff\xc0" + struct.pack(">H", len(frame_data) + 2) + frame_data
+    data += b"\xff\xda\x00\x02" + (b"\xff\xd9" if include_eoi else b"")
+    path.write_bytes(data)
+
+
 def make_png(path: Path, width: int = 2, height: int = 2) -> None:
     def chunk(kind: bytes, data: bytes) -> bytes:
         body = kind + data
@@ -42,6 +50,29 @@ class ProductionToolTests(unittest.TestCase):
             path = Path(temp) / "frame0001.png"
             make_png(path, 4, 3)
             self.assertEqual(inspect_frame(path), (4, 3))
+
+    def test_png_crc_corruption_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "frame0001.png"
+            make_png(path)
+            data = bytearray(path.read_bytes())
+            data[-5] ^= 0x01
+            path.write_bytes(data)
+            with self.assertRaisesRegex(ValueError, "CRC mismatch"):
+                inspect_frame(path)
+
+    def test_jpeg_dimensions_and_end_marker(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "frame0001.jpg"
+            make_jpeg(path, 640, 360)
+            self.assertEqual(inspect_frame(path), (640, 360))
+
+    def test_jpeg_without_end_marker_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "frame0001.jpg"
+            make_jpeg(path, include_eoi=False)
+            with self.assertRaisesRegex(ValueError, "missing JPEG EOI"):
+                inspect_frame(path)
 
     def test_frame_sequence_detects_gap(self):
         with tempfile.TemporaryDirectory() as temp:

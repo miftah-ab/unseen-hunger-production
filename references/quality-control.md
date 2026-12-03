@@ -65,6 +65,9 @@ If story logic is weak, fix it before spending time rendering.
 - Audio stream present when required?
 - No missing or corrupted frames?
 - File plays from start to finish?
+- Numbered render frames pass `scripts/verify_frames.py` where applicable?
+- Final MP4 passes `scripts/verify_media.py` with a full decode and the expected technical target?
+- SHA-256 and verification report are preserved for the delivered file?
 
 ## Review method
 
@@ -73,7 +76,7 @@ If story logic is weak, fix it before spending time rendering.
 3. Review the full video at normal speed.
 4. Review a phone-sized preview.
 5. Listen to the complete soundtrack separately and with picture.
-6. Inspect technically with metadata/decode tools.
+6. Inspect technically with metadata/decode tools and run the repository verification helpers when available.
 7. Fix issues and repeat the relevant checks.
 
 Do not rely only on a single representative frame. Continuity errors often occur between shots.
@@ -96,6 +99,8 @@ Fix all blockers and majors before delivery. Minor issues may be reported if tim
 - Do not repeatedly rerun an unchanged failing command.
 - Prefer simpler reliable methods over complex fragile systems.
 - Report what failed and what remains blocked.
+
+For helper commands, optional dependencies, and safe recovery, follow `references/automation-and-recovery.md`. A missing FFmpeg/Pillow installation must be reported; do not pretend the corresponding check ran.
 
 ## Honest completion states
 

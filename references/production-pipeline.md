@@ -79,7 +79,7 @@ Render playblasts before final-quality renders. Use animation review notes with 
 
 Lock camera, framing, color management, lighting, and render settings. Render representative frames and a short range first. For long renders, prefer numbered image sequences so interrupted jobs can resume. Keep shots as separate outputs when this improves revision and reuse.
 
-**Gate:** inspect all shots at final aspect ratio and representative frames at full resolution before full render.
+**Gate:** inspect all shots at final aspect ratio and representative frames at full resolution before full render. For numbered PNG/JPEG output, run `python scripts/verify_frames.py <shot-frames-folder>` to catch incomplete/corrupt files, numbering gaps, and dimension drift. Generate a contact sheet for visual review when Pillow is available. Do not assemble an unchecked sequence.
 
 ## Stage 7: Editorial and sound
 
@@ -91,11 +91,15 @@ Assemble the story in Remotion by default. Use the animatic as timing reference.
 
 Render exact target dimensions, frame rate, codec, filename. Verify the encoded file using metadata and decode/playback. Inspect several time points and listen to the entire video.
 
-**Gate:** no blockers or major defects remain.
+**Gate:** no blockers or major defects remain. Run `python scripts/verify_media.py <final.mp4>` with FFmpeg available; require the expected 1080×1920, 30 fps, H.264/AAC target unless the approved delivery plan explicitly differs. Use `--require-audio` when the story requires a soundtrack. The script performs a full decode and records SHA-256. Automated verification does not replace watching the complete video and listening to the complete soundtrack.
 
 ## Stage 9: Delivery and archive
 
 Deliver final MP4, source project/scripts where useful, asset manifest, and a concise render report. Keep generated intermediates separate from final exports. Preserve project state so revisions can resume.
+
+## Automation and recovery
+
+Use `references/automation-and-recovery.md` for exact commands, dependencies, test instructions, and safe recovery rules. Helpers are non-destructive: they report problems but do not delete, repair, or overwrite source frames. Resume only verified missing ranges from the same approved scene and render settings. If settings change, render to a new sequence directory.
 
 ## Review protocol
 
